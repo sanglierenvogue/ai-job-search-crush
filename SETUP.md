@@ -37,6 +37,16 @@ The bundled job-portal CLI (`linkedin-search`) is written in TypeScript and runs
 curl -fsSL https://bun.sh/install | bash
 ```
 
+### jq
+
+The job search tools emit JSON results; `jq` is used to filter and query them:
+
+- **macOS:** `brew install jq`
+- **Linux:** `sudo apt install jq` or `sudo dnf install jq`
+- **Windows:** `winget install jqlang.jq`
+
+Check with `jq --version`.
+
 ### Pandoc + Typst (for compiling CVs and cover letters)
 
 CVs and cover letters are written in Markdown and compiled to PDF through Pandoc and Typst. Install:

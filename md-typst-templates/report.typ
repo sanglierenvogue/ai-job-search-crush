@@ -58,4 +58,11 @@
   it.body
 }
 
+// Long tables must split across pages at row boundaries instead of
+// overflowing a single page. Pandoc wraps pipe tables in
+// figure(kind: table)[align(center)[#table(...)]] and figure is not
+// pagebreakable in Typst 0.15; compile-report.sh unwraps captionless table
+// figures after the Pandoc pass so the inner table pagebreaks natively. Do
+// not add figure or sticky wrappers around tables here.
+
 $body$

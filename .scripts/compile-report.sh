@@ -54,6 +54,45 @@ awk '
   { print }
 ' "$TYP" > "$TYP.tmp" && mv "$TYP.tmp" "$TYP"
 
+# Pandoc wraps pipe tables in figure(kind: table)[align(center)[#table(...)]]
+# and figure is not pagebreakable in Typst, so a long table overflows its
+# page instead of splitting at row boundaries. Unwrap captionless table
+# figures (paren-balanced scan) so the inner table pagebreaks natively.
+python3 - "$TYP" <<'PYEOF'
+import sys
+
+path = sys.argv[1]
+src = open(path).read()
+out = []
+i = 0
+n = len(src)
+while i < n:
+    if src.startswith("#figure(", i):
+        open_paren = src.index("(", i)
+        depth = 0
+        m = open_paren
+        while m < n:
+            if src[m] == "(":
+                depth += 1
+            elif src[m] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            m += 1
+        if depth == 0:
+            block = src[open_paren + 1:m]
+            marker = ", kind: table"
+            if marker in block and "caption" not in block:
+                inner = block.rfind(marker)
+                out.append(block[:inner].strip())
+                i = m + 1
+                continue
+    out.append(src[i])
+    i += 1
+
+open(path, "w").write("".join(out))
+PYEOF
+
 FONT_ARGS=()
 if [[ -d "$FONTS" ]]; then
   FONT_ARGS=(--font-path "$FONTS")
